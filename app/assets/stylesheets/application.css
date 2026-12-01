@@ -28,9 +28,10 @@ main {
   --cell-width: 2.3rem;
   --color-header: #2B3A5C;
   --color-reservation: #3D4F7C;
-  --color-walk-in: #DCEFEA;
+  --color-slot-reservation: #497bf8cf;
+  --color-walk-in: #dcefeac9;
   --color-walk-in-line: #3FA796;
-  --color-block: #D9DCE2;
+  --color-block: #d9dce2b7;
   --color-alert: #D64545;
   --color-surface: #F3F4F6;
   --color-line: #E5E7EB;
@@ -207,7 +208,6 @@ footer {
   bottom: 0;
   box-sizing: border-box;
   padding: 1rem;
-  background-color: orange;
   border: 1px solid #fbf6f6;
 }
 
@@ -228,7 +228,7 @@ footer {
 }
 
 .slot.reservation {
-  background-color: var(--color-reservation);
+  background-color: var(--color-slot-reservation);
   padding: 0%;
 }
 
