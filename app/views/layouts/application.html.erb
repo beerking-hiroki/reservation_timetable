@@ -35,5 +35,11 @@
         <%= link_to "ログアウト", logout_path, data: { turbo_method: :delete, turbo_confirm: "ログアウトしますか？" } %>
       </nav>  
     </header>
+    <footer>
+      <nav class="footer-links">
+        <%= link_to "利用規約", terms_path %>
+        <%= link_to "プライバシーポリシー", privacy_path %>
+      </nav>
+    </footer>
     <% end %>
     <%= yield %>
