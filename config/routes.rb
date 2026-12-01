@@ -16,6 +16,8 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new"
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
+  get "terms", to: "static_pages#terms"
+  get "privacy", to: "static_pages#privacy"
 
   resource :store_setting, only: [ :show, :edit, :update ]
   resources :plans, only: [ :new, :create, :edit, :update, :destroy ]
