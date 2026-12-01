@@ -27,19 +27,24 @@
     <%= flash.now[:notice] %>
     <%= flash.now[:alert] %>
     <% if current_store %>
-    <header>
-      <nav class="header-links">
-        <%= link_to "店舗設定画面", store_setting_path %>
+      <header>
+        <nav class="header-links">
+        <%= link_to "店舗設定", store_setting_path %>
         <%= link_to "タイムテーブル", root_path %>   
         <%= link_to "新規予約", new_slot_path %>
         <%= link_to "ログアウト", logout_path, data: { turbo_method: :delete, turbo_confirm: "ログアウトしますか？" } %>
-      </nav>  
-    </header>
+        </nav>  
+      </header>
+    <% end %>
+      <main>
+        <%= yield %>
+      </main>
     <footer>
       <nav class="footer-links">
         <%= link_to "利用規約", terms_path %>
         <%= link_to "プライバシーポリシー", privacy_path %>
       </nav>
     </footer>
-    <% end %>
-    <%= yield %>
+  </body>
+</html>  
+    
