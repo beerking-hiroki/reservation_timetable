@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Room, type: :model do
-
   it "ファクトリーで作った部屋は有効" do
     expect(build(:room)).to be_valid
   end
@@ -37,5 +36,4 @@ RSpec.describe Room, type: :model do
     room = build(:room, min_capacity: -1)
     expect(room).to be_invalid
   end
-
 end
