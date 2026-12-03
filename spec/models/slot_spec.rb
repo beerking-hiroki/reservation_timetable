@@ -36,7 +36,7 @@ RSpec.describe Slot, type: :model do
       expect(build(:slot, :reservation)).to be_valid
     end
 
-    it  "名前がないと無効" do
+    it "名前がないと無効" do
     expect(build(:slot, :reservation, name: nil)).to be_invalid
     end
 
@@ -71,7 +71,7 @@ RSpec.describe Slot, type: :model do
       expect(slot_a.overlaps_with?(slot_b)).to be false
     end
 
-    it "2つの予約の終了時間と開始時間がちょうどに重なってる場合true" do
+    it "2つの予約の終了時間と開始時間がちょうどに重なってる場合true(清掃時間のためちょうどでも重なり扱い)" do
       slot_a = build(:slot)
       slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 14, 0))
       expect(slot_a.overlaps_with?(slot_b)).to be true
@@ -81,6 +81,23 @@ RSpec.describe Slot, type: :model do
       slot_a = build(:slot)
       slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 13, 0), end_at: Time.zone.local(2026, 12, 1, 13, 30))
       expect(slot_a.overlaps_with?(slot_b)).to be true
+    end
+  end
+
+  describe "#display_name" do
+    it "予約の場合は名前がある" do
+      slot = build(:slot, :reservation, name: "田中")
+      expect(slot.display_name).to eq("田中")
+    end
+
+    it "名前がなくウォークインの場合はウォークインと表示" do
+      slot = build(:slot, name: nil)
+      expect(slot.display_name).to eq("ウォークイン")
+    end
+
+    it "名前がなくブロックの場合はブロックと表示" do
+      slot = build(:slot, kind: :block, name: nil)
+      expect(slot.display_name).to eq("ブロック")
     end
   end
 end
