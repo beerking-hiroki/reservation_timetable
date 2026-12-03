@@ -57,4 +57,30 @@ RSpec.describe Slot, type: :model do
     expect(build(:slot, :reservation, plan: nil)).to be_invalid
     end
   end
+
+  describe "#overlaps_with?" do
+    it "予約が重なる場合はtrue" do
+      slot_a = build(:slot)
+      slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 13, 0))
+      expect(slot_a.overlaps_with?(slot_b)).to be true
+    end
+
+    it "予約同士が重ならない場合はfalse" do
+      slot_a = build(:slot)
+      slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 15, 0))
+      expect(slot_a.overlaps_with?(slot_b)).to be false
+    end
+
+    it "2つの予約の終了時間と開始時間がちょうどに重なってる場合true" do
+      slot_a = build(:slot)
+      slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 14, 0))
+      expect(slot_a.overlaps_with?(slot_b)).to be true
+    end
+
+    it "予約時間の範囲の中に予約が入る場合はtrue" do
+      slot_a = build(:slot)
+      slot_b = build(:slot, start_at: Time.zone.local(2026, 12, 1, 13, 0), end_at: Time.zone.local(2026, 12, 1, 13, 30))
+      expect(slot_a.overlaps_with?(slot_b)).to be true
+    end
+  end
 end
