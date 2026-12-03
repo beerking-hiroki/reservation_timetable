@@ -100,4 +100,55 @@ RSpec.describe Slot, type: :model do
       expect(slot.display_name).to eq("ブロック")
     end
   end
+
+  describe "#start_within_plan_time" do
+    it "プランなしの場合、有効" do
+      expect(build(:slot, plan: nil)).to be_valid
+    end
+
+    it "時間帯プランの中に予約がある場合、有効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "10:00", end_time: "15:00")
+      slot = build(:slot, :reservation, plan: plan)
+      expect(slot).to be_valid
+    end
+
+    it "時間帯プランの開始時間より前にある場合、無効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "13:00", end_time: "19:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 1, 10, 0))
+      slot.valid?
+      expect(slot.errors[:base]).to include("開始時間はプランの時間帯の中にしてください")
+    end
+
+    it "時間帯プランの開始ちょうどに開始の場合、有効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "10:00", end_time: "15:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 1, 10, 0))
+      expect(slot).to be_valid
+    end
+
+    it "時間帯プランの終了時間ちょうどに開始の場合、無効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "10:00", end_time: "15:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 1, 15, 0))
+      slot.valid?
+      expect(slot.errors[:base]).to include("開始時間はプランの時間帯の中にしてください")
+    end
+
+    it "日またぎプランの夜(23:00)に開始の場合、有効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "22:00", end_time: "5:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 1, 23, 0))
+      expect(slot).to be_valid
+    end
+
+    it "日またぎプランの朝(3:00)に開始の場合、有効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "22:00", end_time: "5:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 2, 3, 0))
+      expect(slot).to be_valid
+    end
+
+    it "日またぎプランのあいだの昼間(12:00)に開始の場合、無効" do
+      plan = build(:plan, duration_minutes: nil, start_time: "22:00", end_time: "5:00")
+      slot = build(:slot, :reservation, plan: plan, start_at: Time.zone.local(2026, 12, 1, 12, 0))
+      slot.valid?
+      expect(slot.errors[:base]).to include("開始時間はプランの時間帯の中にしてください")
+    end
+  end
 end
