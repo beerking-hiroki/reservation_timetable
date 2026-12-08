@@ -16,6 +16,7 @@ ja:
         headcount: 利用人数
         room_id: 部屋
         plan_id: プラン
+        plan: プラン
         start_at: 開始時間
         end_at: 終了時間
       room:

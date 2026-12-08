@@ -14,7 +14,7 @@ class Slot < ApplicationRecord
   validates :tel, presence: true, if: :reservation?
   validates :headcount, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :headcount, presence: true, if: :reservation?
-  validates :plan_id, presence: true, if: :reservation?
+  validates :plan, presence: true, if: :reservation?
   validate :start_within_plan_time
 
   def overlaps_with?(other)
