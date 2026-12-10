@@ -26,4 +26,11 @@ RSpec.describe "Slots", type: :request do
     patch move_slot_path(plan_slot), params: {slot: { room_id: room.id, start_at: new_time }}
     expect(plan_slot.reload.end_at).to eq(Time.zone.local(2026, 12, 1, 18, 0))
   end
+
+  it "ログイン済みの場合、予約を削除できる" do
+    login_as(store)
+    delete slot_path(slot)
+    expect(Slot.exists?(slot.id)).to be false
+    expect(response).to redirect_to(root_path)
+  end
 end
