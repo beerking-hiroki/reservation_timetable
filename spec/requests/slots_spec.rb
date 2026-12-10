@@ -11,11 +11,19 @@ RSpec.describe "Slots", type: :request do
     expect(response).to redirect_to(login_path)
   end
 
-  it "ログイン済みなら枠をタイムテーブルから動かせる" do
+  it "ログイン済みの場合、枠をタイムテーブルから動かせる" do
     login_as(store)
     patch move_slot_path(slot), params: {slot: { room_id: room.id, start_at: new_time }}
     expect(response).to redirect_to(root_path(date: new_time.to_date))
     expect(slot.reload.start_at).to eq(new_time)
     expect(slot.reload.end_at).to eq(new_time + 2.hours)
+  end
+
+  it "ログイン済みの場合、終了時間がプランの終了時間になる" do
+    login_as(store)
+    plan = create(:plan, :time_range, store: store)
+    plan_slot = create(:slot, :reservation, room: room, plan: plan)
+    patch move_slot_path(plan_slot), params: {slot: { room_id: room.id, start_at: new_time }}
+    expect(plan_slot.reload.end_at).to eq(Time.zone.local(2026, 12, 1, 18, 0))
   end
 end
