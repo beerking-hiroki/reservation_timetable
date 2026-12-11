@@ -4,6 +4,9 @@ RSpec.describe "Slots", type: :request do
   let(:store) { create(:store) }
   let(:room) { create(:room, store: store) }
   let(:slot) { create(:slot, room: room) }
+  let(:other_store) { create(:store) }
+  let(:other_room) { create(:room, store: other_store) }
+  let(:other_slot) { create(:slot, room: other_room) }
   let(:new_time) { Time.zone.local(2026, 12, 1, 15, 0) }
   
   it "未ログインの場合、ログイン画面へ" do
@@ -40,5 +43,26 @@ RSpec.describe "Slots", type: :request do
     patch slot_path(reservation_slot), params: { slot: { room_id: room.id, name: "佐藤" } }
     expect(reservation_slot.reload.name).to eq("佐藤")
     expect(response).to redirect_to(root_path(date: reservation_slot.start_at.to_date))
+  end
+
+  it "ログイン済みでも、他の店舗の枠は削除できない" do
+    login_as(store)
+    delete slot_path(other_slot)
+    expect(Slot.exists?(other_slot.id)).to be true
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "ログイン済みでも、他の店舗の枠は移動できない" do
+    login_as(store)
+    patch move_slot_path(other_slot), params: {slot: { room_id: room.id, start_at: new_time }}
+    expect(other_slot.reload.start_at).to eq(Time.zone.local(2026, 12, 1, 12, 0))
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "ログイン済みでも、他の店舗の枠は更新できない" do
+    login_as(store)
+    patch slot_path(other_slot), params: {slot: { room_id: room.id, name: "佐藤" }}
+    expect(other_slot.reload.name).to be_nil
+    expect(response).to have_http_status(:not_found)
   end
 end
