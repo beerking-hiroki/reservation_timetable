@@ -33,4 +33,12 @@ RSpec.describe "Slots", type: :request do
     expect(Slot.exists?(slot.id)).to be false
     expect(response).to redirect_to(root_path)
   end
+
+  it "ログイン済みの場合、予約情報更新できる" do
+    login_as(store)
+    reservation_slot = create(:slot, :reservation, room: room, name: "田中")
+    patch slot_path(reservation_slot), params: { slot: { room_id: room.id, name: "佐藤" } }
+    expect(reservation_slot.reload.name).to eq("佐藤")
+    expect(response).to redirect_to(root_path(date: reservation_slot.start_at.to_date))
+  end
 end
